@@ -1,0 +1,14 @@
+{
+  "iot_sensors_registered": 27,
+  "scada_tag_readings": 6507,
+  "actuator_state_events": 9,
+  "plc_alarm_events": 2,
+  "ot_network_packets": 151,
+  "flagged_anomalous_packets": 1,
+  "narrative_notes": {
+    "zone_d_vibration": "Linear drift injected on VIB-D01 crossing HIGH threshold - matches existing maintenance_record for Zone D",
+    "zone_c_valve": "V-12 actuator CLOSED for inspection window then re-OPENED - matches maintenance_record + shift_log for Zone C",
+    "zone_c_gas_event": "Deliberately produces NO plc_alarm_event - legacy SCADA historian stays silent below 20% LEL, reinforcing the false-negative narrative that SafeEdge's compound score closes",
+    "network_anomaly": "One flagged WRITE_SINGLE_REGISTER from an unrecognized source IP to the Zone C PLC during the gas event - supports the AI cyberattack-detection angle from the research brief"
+  }
+}

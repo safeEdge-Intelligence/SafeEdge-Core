@@ -1,0 +1,7 @@
+shift_log_id,zone_id,operator_name,shift_start,shift_end,equipment_status,safety_observations,handover_notes
+1,ZONE_A,Amit Singh,2026-07-04T04:29:05+00:00,2026-07-04T06:29:05+00:00,All equipment nominal.,No anomalies observed. Routine rounds completed on schedule.,Nothing to flag. Standard handover.
+2,ZONE_B,Pooja Joshi,2026-07-04T04:29:05+00:00,2026-07-04T06:29:05+00:00,All equipment nominal.,No anomalies observed. Routine rounds completed on schedule.,Nothing to flag. Standard handover.
+3,ZONE_C,Sandeep Sharma,2026-07-04T04:29:05+00:00,2026-07-04T06:29:05+00:00,Gas Recovery Unit valve V-12 under inspection; all other equipment nominal.,"Active hot-work permit for welding team, Bay 3. Slight sulfur-like smell noticed near GRU inlet around shift midpoint - flagged for gas check.",Incoming shift: continue monitoring GRU gas levels closely; welding permit valid until end of next shift. Routine valve inspection ongoing (Maint. Tech R. Sharma).
+4,ZONE_D,Manoj Reddy,2026-07-04T04:29:05+00:00,2026-07-04T06:29:05+00:00,All equipment nominal.,No anomalies observed. Routine rounds completed on schedule.,Nothing to flag. Standard handover.
+5,ZONE_E,Priya Singh,2026-07-04T04:29:05+00:00,2026-07-04T06:29:05+00:00,All equipment nominal.,No anomalies observed. Routine rounds completed on schedule.,Nothing to flag. Standard handover.
+6,ZONE_F,Vikram Gupta,2026-07-04T04:29:05+00:00,2026-07-04T06:29:05+00:00,All equipment nominal.,No anomalies observed. Routine rounds completed on schedule.,Nothing to flag. Standard handover.

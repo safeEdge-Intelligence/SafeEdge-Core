@@ -1,0 +1,5 @@
+report_id,zone_id,reported_by,reported_at,category,description,severity
+1,ZONE_C,Floor Supervisor - S. Iyer,2026-06-20T04:29:05+00:00,GAS_LEAK,Gas reading briefly touched 16% LEL near GRU during a hot-work permit; permit was suspended as a precaution before any alarm threshold was reached.,MEDIUM
+2,ZONE_E,Contractor - Electrical Crew 1,2026-06-02T04:29:05+00:00,PERMIT_CONFLICT,"Electrical isolation permit and mechanical maintenance work order issued for overlapping equipment; caught during shift handover review, no incident.",LOW
+3,ZONE_A,Safety Officer - R. Sharma,2026-05-05T04:29:05+00:00,PPE,CCTV flagged two contractors without flame-resistant suits entering the Coke Oven Battery during a hot-work window; corrected on-site within 5 minutes.,LOW
+4,ZONE_C,Technician - M. Verma,2026-06-29T04:29:05+00:00,EQUIPMENT_FAILURE,Valve V-12 showed early signs of seal degradation during routine inspection; scheduled for maintenance ahead of failure.,MEDIUM

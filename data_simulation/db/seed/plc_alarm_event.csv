@@ -1,0 +1,3 @@
+alarm_id,zone_id,sensor_id,alarm_type,severity,message,raised_at,cleared_at,acknowledged
+1,ZONE_D,VIB-D01,HIGH,WARNING,Vibration on rotating equipment exceeded 3.5 mm/s - bearing wear suspected,2026-07-04T05:47:45+00:00,,True
+2,ZONE_B,TANK-B01,LOW,INFO,Storage tank level dropped below 50% during scheduled offtake,2026-07-04T05:59:15+00:00,2026-07-04T06:17:15+00:00,True

@@ -1,0 +1,22 @@
+{
+  "workers": 15,
+  "worker_location_points": 3615,
+  "cctv_events": 20,
+  "cctv_event_breakdown": {
+    "PERSON_DETECTED": 12,
+    "PPE_VIOLATION": 4,
+    "FIRE_SMOKE": 1,
+    "INTRUSION": 3
+  },
+  "shift_logs": 6,
+  "near_miss_reports": 4,
+  "historical_incident_reports": 3,
+  "coverage": {
+    "Geospatial Safety Heatmap": "worker + worker_location",
+    "CCTV Analytics": "cctv_event",
+    "Digital Permit Intelligence": "work_permit (core dataset)",
+    "Compound Risk Detection Engine": "sensor_reading + compound_risk_event (core dataset)",
+    "Incident Pattern Intelligence (RAG)": "near_miss_report + incident_report + rag_match (core dataset)",
+    "Shift / human-factor data": "shift_log"
+  }
+}

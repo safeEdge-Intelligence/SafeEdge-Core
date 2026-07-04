@@ -1,0 +1,191 @@
+[
+  {
+    "sensor_id": "TEMP-A01",
+    "zone_id": "ZONE_A",
+    "sensor_type": "TEMPERATURE",
+    "unit": "degC",
+    "install_location": "ZONE_A main line"
+  },
+  {
+    "sensor_id": "PRES-A01",
+    "zone_id": "ZONE_A",
+    "sensor_type": "PRESSURE",
+    "unit": "bar",
+    "install_location": "ZONE_A header"
+  },
+  {
+    "sensor_id": "FLOW-A01",
+    "zone_id": "ZONE_A",
+    "sensor_type": "FLOW_RATE",
+    "unit": "m3h",
+    "install_location": "ZONE_A inlet"
+  },
+  {
+    "sensor_id": "VIB-A01",
+    "zone_id": "ZONE_A",
+    "sensor_type": "VIBRATION",
+    "unit": "mms",
+    "install_location": "ZONE_A rotating equipment"
+  },
+  {
+    "sensor_id": "TANK-A01",
+    "zone_id": "ZONE_A",
+    "sensor_type": "TANK_LEVEL",
+    "unit": "pct",
+    "install_location": "ZONE_A storage vessel"
+  },
+  {
+    "sensor_id": "TEMP-B01",
+    "zone_id": "ZONE_B",
+    "sensor_type": "TEMPERATURE",
+    "unit": "degC",
+    "install_location": "ZONE_B main line"
+  },
+  {
+    "sensor_id": "PRES-B01",
+    "zone_id": "ZONE_B",
+    "sensor_type": "PRESSURE",
+    "unit": "bar",
+    "install_location": "ZONE_B header"
+  },
+  {
+    "sensor_id": "FLOW-B01",
+    "zone_id": "ZONE_B",
+    "sensor_type": "FLOW_RATE",
+    "unit": "m3h",
+    "install_location": "ZONE_B inlet"
+  },
+  {
+    "sensor_id": "VIB-B01",
+    "zone_id": "ZONE_B",
+    "sensor_type": "VIBRATION",
+    "unit": "mms",
+    "install_location": "ZONE_B rotating equipment"
+  },
+  {
+    "sensor_id": "TANK-B01",
+    "zone_id": "ZONE_B",
+    "sensor_type": "TANK_LEVEL",
+    "unit": "pct",
+    "install_location": "ZONE_B storage vessel"
+  },
+  {
+    "sensor_id": "TEMP-C01",
+    "zone_id": "ZONE_C",
+    "sensor_type": "TEMPERATURE",
+    "unit": "degC",
+    "install_location": "ZONE_C main line"
+  },
+  {
+    "sensor_id": "PRES-C01",
+    "zone_id": "ZONE_C",
+    "sensor_type": "PRESSURE",
+    "unit": "bar",
+    "install_location": "ZONE_C header"
+  },
+  {
+    "sensor_id": "FLOW-C01",
+    "zone_id": "ZONE_C",
+    "sensor_type": "FLOW_RATE",
+    "unit": "m3h",
+    "install_location": "ZONE_C inlet"
+  },
+  {
+    "sensor_id": "VIB-C01",
+    "zone_id": "ZONE_C",
+    "sensor_type": "VIBRATION",
+    "unit": "mms",
+    "install_location": "ZONE_C rotating equipment"
+  },
+  {
+    "sensor_id": "TANK-C01",
+    "zone_id": "ZONE_C",
+    "sensor_type": "TANK_LEVEL",
+    "unit": "pct",
+    "install_location": "ZONE_C storage vessel"
+  },
+  {
+    "sensor_id": "TEMP-D01",
+    "zone_id": "ZONE_D",
+    "sensor_type": "TEMPERATURE",
+    "unit": "degC",
+    "install_location": "ZONE_D main line"
+  },
+  {
+    "sensor_id": "PRES-D01",
+    "zone_id": "ZONE_D",
+    "sensor_type": "PRESSURE",
+    "unit": "bar",
+    "install_location": "ZONE_D header"
+  },
+  {
+    "sensor_id": "FLOW-D01",
+    "zone_id": "ZONE_D",
+    "sensor_type": "FLOW_RATE",
+    "unit": "m3h",
+    "install_location": "ZONE_D inlet"
+  },
+  {
+    "sensor_id": "VIB-D01",
+    "zone_id": "ZONE_D",
+    "sensor_type": "VIBRATION",
+    "unit": "mms",
+    "install_location": "ZONE_D rotating equipment"
+  },
+  {
+    "sensor_id": "TANK-D01",
+    "zone_id": "ZONE_D",
+    "sensor_type": "TANK_LEVEL",
+    "unit": "pct",
+    "install_location": "ZONE_D storage vessel"
+  },
+  {
+    "sensor_id": "TEMP-E01",
+    "zone_id": "ZONE_E",
+    "sensor_type": "TEMPERATURE",
+    "unit": "degC",
+    "install_location": "ZONE_E main line"
+  },
+  {
+    "sensor_id": "PRES-E01",
+    "zone_id": "ZONE_E",
+    "sensor_type": "PRESSURE",
+    "unit": "bar",
+    "install_location": "ZONE_E header"
+  },
+  {
+    "sensor_id": "FLOW-E01",
+    "zone_id": "ZONE_E",
+    "sensor_type": "FLOW_RATE",
+    "unit": "m3h",
+    "install_location": "ZONE_E inlet"
+  },
+  {
+    "sensor_id": "VIB-E01",
+    "zone_id": "ZONE_E",
+    "sensor_type": "VIBRATION",
+    "unit": "mms",
+    "install_location": "ZONE_E rotating equipment"
+  },
+  {
+    "sensor_id": "TANK-E01",
+    "zone_id": "ZONE_E",
+    "sensor_type": "TANK_LEVEL",
+    "unit": "pct",
+    "install_location": "ZONE_E storage vessel"
+  },
+  {
+    "sensor_id": "VOLT-F01",
+    "zone_id": "ZONE_F",
+    "sensor_type": "VOLTAGE",
+    "unit": "V",
+    "install_location": "Substation bus bar"
+  },
+  {
+    "sensor_id": "CURR-F01",
+    "zone_id": "ZONE_F",
+    "sensor_type": "CURRENT",
+    "unit": "A",
+    "install_location": "Substation feeder"
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "alarm_id": 1,
+    "zone_id": "ZONE_D",
+    "sensor_id": "VIB-D01",
+    "alarm_type": "HIGH",
+    "severity": "WARNING",
+    "message": "Vibration on rotating equipment exceeded 3.5 mm/s - bearing wear suspected",
+    "raised_at": "2026-07-04T05:47:45+00:00",
+    "cleared_at": null,
+    "acknowledged": true
+  },
+  {
+    "alarm_id": 2,
+    "zone_id": "ZONE_B",
+    "sensor_id": "TANK-B01",
+    "alarm_type": "LOW",
+    "severity": "INFO",
+    "message": "Storage tank level dropped below 50% during scheduled offtake",
+    "raised_at": "2026-07-04T05:59:15+00:00",
+    "cleared_at": "2026-07-04T06:17:15+00:00",
+    "acknowledged": true
+  }
+]

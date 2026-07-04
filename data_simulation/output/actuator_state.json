@@ -1,0 +1,74 @@
+[
+  {
+    "actuator_id": "V-01",
+    "zone_id": "ZONE_A",
+    "actuator_type": "VALVE",
+    "state": "OPEN",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "PMP-01",
+    "zone_id": "ZONE_A",
+    "actuator_type": "PUMP",
+    "state": "ON",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "V-05",
+    "zone_id": "ZONE_B",
+    "actuator_type": "VALVE",
+    "state": "OPEN",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "V-12",
+    "zone_id": "ZONE_C",
+    "actuator_type": "VALVE",
+    "state": "OPEN",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "PMP-02",
+    "zone_id": "ZONE_D",
+    "actuator_type": "PUMP",
+    "state": "ON",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "VFD-01",
+    "zone_id": "ZONE_E",
+    "actuator_type": "VFD",
+    "state": "ON",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "DMP-01",
+    "zone_id": "ZONE_F",
+    "actuator_type": "DAMPER",
+    "state": "OPEN",
+    "commanded_by": "PLC_AUTO",
+    "changed_at": "2026-07-04T04:54:15+00:00"
+  },
+  {
+    "actuator_id": "V-12",
+    "zone_id": "ZONE_C",
+    "actuator_type": "VALVE",
+    "state": "CLOSED",
+    "commanded_by": "OPERATOR",
+    "changed_at": "2026-07-04T05:04:15+00:00"
+  },
+  {
+    "actuator_id": "V-12",
+    "zone_id": "ZONE_C",
+    "actuator_type": "VALVE",
+    "state": "OPEN",
+    "commanded_by": "OPERATOR",
+    "changed_at": "2026-07-04T05:49:15+00:00"
+  }
+]

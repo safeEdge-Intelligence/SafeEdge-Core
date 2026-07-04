@@ -1,0 +1,28 @@
+sensor_id,zone_id,sensor_type,unit,install_location
+TEMP-A01,ZONE_A,TEMPERATURE,degC,ZONE_A main line
+PRES-A01,ZONE_A,PRESSURE,bar,ZONE_A header
+FLOW-A01,ZONE_A,FLOW_RATE,m3h,ZONE_A inlet
+VIB-A01,ZONE_A,VIBRATION,mms,ZONE_A rotating equipment
+TANK-A01,ZONE_A,TANK_LEVEL,pct,ZONE_A storage vessel
+TEMP-B01,ZONE_B,TEMPERATURE,degC,ZONE_B main line
+PRES-B01,ZONE_B,PRESSURE,bar,ZONE_B header
+FLOW-B01,ZONE_B,FLOW_RATE,m3h,ZONE_B inlet
+VIB-B01,ZONE_B,VIBRATION,mms,ZONE_B rotating equipment
+TANK-B01,ZONE_B,TANK_LEVEL,pct,ZONE_B storage vessel
+TEMP-C01,ZONE_C,TEMPERATURE,degC,ZONE_C main line
+PRES-C01,ZONE_C,PRESSURE,bar,ZONE_C header
+FLOW-C01,ZONE_C,FLOW_RATE,m3h,ZONE_C inlet
+VIB-C01,ZONE_C,VIBRATION,mms,ZONE_C rotating equipment
+TANK-C01,ZONE_C,TANK_LEVEL,pct,ZONE_C storage vessel
+TEMP-D01,ZONE_D,TEMPERATURE,degC,ZONE_D main line
+PRES-D01,ZONE_D,PRESSURE,bar,ZONE_D header
+FLOW-D01,ZONE_D,FLOW_RATE,m3h,ZONE_D inlet
+VIB-D01,ZONE_D,VIBRATION,mms,ZONE_D rotating equipment
+TANK-D01,ZONE_D,TANK_LEVEL,pct,ZONE_D storage vessel
+TEMP-E01,ZONE_E,TEMPERATURE,degC,ZONE_E main line
+PRES-E01,ZONE_E,PRESSURE,bar,ZONE_E header
+FLOW-E01,ZONE_E,FLOW_RATE,m3h,ZONE_E inlet
+VIB-E01,ZONE_E,VIBRATION,mms,ZONE_E rotating equipment
+TANK-E01,ZONE_E,TANK_LEVEL,pct,ZONE_E storage vessel
+VOLT-F01,ZONE_F,VOLTAGE,V,Substation bus bar
+CURR-F01,ZONE_F,CURRENT,A,Substation feeder
