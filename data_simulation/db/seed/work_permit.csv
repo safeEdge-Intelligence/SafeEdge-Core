@@ -1,0 +1,5 @@
+permit_id,zone_id,permit_type,status,issued_to,valid_from,valid_until,hazard_multiplier,baseline_risk
+1,ZONE_C,HOT_WORK,ACTIVE,Welding Contractor Team - Bay 3,2026-07-04T03:54:15+00:00,2026-07-04T10:54:15+00:00,2.5,0.05
+2,ZONE_D,ELECTRICAL,ACTIVE,Electrical Maintenance Crew,2026-07-04T05:24:15+00:00,2026-07-04T07:54:15+00:00,1.8,0.05
+3,ZONE_A,STANDARD,ACTIVE,Coke Oven Operations Team,2026-07-04T01:54:15+00:00,2026-07-04T12:54:15+00:00,1.0,0.05
+4,ZONE_E,ELECTRICAL,CLOSED,Electrical Crew 1,2026-06-02T03:00:00+00:00,2026-06-02T09:30:00+00:00,1.8,0.05
