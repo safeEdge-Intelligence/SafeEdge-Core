@@ -1,0 +1,4 @@
+maintenance_id,zone_id,sensor_id,performed_by,action,outcome,recorded_at
+1,ZONE_C,V-12,R. Sharma,Valve V-12 removed from service for seal inspection following near-miss report on early seal degradation,"Seal wear confirmed; valve cleaned and reinstalled, follow-up replacement scheduled next maintenance window",2026-07-04T05:04:15+00:00
+2,ZONE_D,VIB-D01,K. Prasad,Scheduled bearing lubrication on rotating equipment after vibration trend review,"Lubrication completed; residual vibration above baseline, bearing wear suspected - follow-up work order raised",2026-07-04T05:44:00+00:00
+3,ZONE_B,TANK-B01,Ops Technician - N. Kulkarni,Verified storage tank offtake schedule after low-level alarm,"Confirmed scheduled offtake, no fault found; tank refilled per schedule",2026-07-04T05:59:15+00:00
