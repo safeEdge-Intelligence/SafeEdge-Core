@@ -19,3 +19,31 @@ event_id,camera_id,zone_id,event_type,confidence,recorded_at,details
 18,CAM-F1,ZONE_F,PERSON_DETECTED,0.874,2026-07-04T05:46:15+00:00,Worker detected in designated work area
 19,CAM-C1,ZONE_C,PERSON_DETECTED,0.97,2026-07-04T06:06:05+00:00,Welding contractor confirmed inside Zone C during active hot-work permit
 20,CAM-C2,ZONE_C,FIRE_SMOKE,0.81,2026-07-04T06:21:05+00:00,Light haze detected near Gas Recovery Unit consistent with rising LEL - supports orchestrator CRITICAL decision
+21,CAM-E01,EDGE_01,FIRE_SMOKE,0.9,2026-07-05T00:00:00+00:00,Synthetic training event for scenario: hot_work + high gas + maintenance overlap -> CRITICAL
+22,CAM-E01,EDGE_01,PERSON_DETECTED,0.9,2026-07-05T00:00:00+00:00,Synthetic training event for scenario: hot_work + high gas + maintenance overlap -> CRITICAL
+23,CAM-E01,EDGE_01,PERSON_DETECTED,0.9,2026-07-05T00:00:00+00:00,Synthetic training event for scenario: hot_work + high gas + maintenance overlap -> CRITICAL
+24,CAM-E02,EDGE_02,PERSON_DETECTED,0.9,2026-07-05T01:00:00+00:00,Synthetic training event for scenario: hot_work + low gas + maintenance overlap -> MONITOR (permit+maintenance alone is
+25,CAM-E03,EDGE_03,PERSON_DETECTED,0.9,2026-07-05T02:00:00+00:00,"Synthetic training event for scenario: electrical permit + moderate gas, no maintenance -> WARNING"
+26,CAM-E04,EDGE_04,FIRE_SMOKE,0.9,2026-07-05T03:00:00+00:00,Synthetic training event for scenario: no active permit but high gas -> CRITICAL (gas alone is enough given real danger
+27,CAM-E06,EDGE_06,PPE_VIOLATION,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+28,CAM-E06,EDGE_06,PPE_VIOLATION,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+29,CAM-E06,EDGE_06,PPE_VIOLATION,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+30,CAM-E06,EDGE_06,PPE_VIOLATION,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+31,CAM-E06,EDGE_06,PPE_VIOLATION,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+32,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+33,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+34,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+35,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+36,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+37,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+38,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+39,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+40,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+41,CAM-E06,EDGE_06,PERSON_DETECTED,0.9,2026-07-05T05:00:00+00:00,"Synthetic training event for scenario: extreme worker occupancy + PPE noise, low gas -> MONITOR (irrelevant-signal deco"
+42,CAM-E10,EDGE_10,PERSON_DETECTED,0.9,2026-07-05T09:00:00+00:00,Synthetic training event for scenario: BAD-quality scada readings + hot work + moderate gas -> CRITICAL (data-quality r
+43,CAM-E14,EDGE_14,FIRE_SMOKE,0.9,2026-07-05T13:00:00+00:00,Synthetic training event for scenario: saturated maximum -> CRITICAL (score clamped to 1.0)
+44,CAM-E14,EDGE_14,FIRE_SMOKE,0.9,2026-07-05T13:00:00+00:00,Synthetic training event for scenario: saturated maximum -> CRITICAL (score clamped to 1.0)
+45,CAM-E14,EDGE_14,INTRUSION,0.9,2026-07-05T13:00:00+00:00,Synthetic training event for scenario: saturated maximum -> CRITICAL (score clamped to 1.0)
+46,CAM-E15,EDGE_15,PERSON_DETECTED,0.9,2026-07-05T14:00:00+00:00,"Synthetic training event for scenario: electrical permit + maintenance overlap, moderate gas -> WARNING (score 0.798)"
+47,CAM-E18,EDGE_18,FIRE_SMOKE,0.9,2026-07-05T17:00:00+00:00,Synthetic training event for scenario: zone 1 of a simultaneous two-zone incident -> CRITICAL
+48,CAM-E19,EDGE_19,FIRE_SMOKE,0.9,2026-07-05T17:00:00+00:00,Synthetic training event for scenario: zone 2 of a simultaneous two-zone incident -> CRITICAL

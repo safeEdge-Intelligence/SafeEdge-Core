@@ -7,21 +7,24 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.deps import PaginationDep, SessionDep
-from app.api.wiring import make_service
+from app.api.wiring import make_mutable_service, make_service
+from app.core.exceptions import IntegrityConflictError
 from app.models import CctvEvent, IncidentReport, NearMissReport, ShiftLog, Worker, WorkerLocation
 from app.schemas import (
     CctvEventOut,
     IncidentReportOut,
     NearMissReportOut,
     ShiftLogOut,
+    WorkerCreate,
     WorkerLocationOut,
     WorkerOut,
+    WorkerUpdate,
 )
 from app.schemas.common import PageResponse
 
 router = APIRouter()
 
-worker_service = make_service(Worker, order_by="worker_id", id_field="worker_id")
+worker_service = make_mutable_service(Worker, order_by="worker_id", id_field="worker_id")
 worker_location_service = make_service(WorkerLocation, order_by="recorded_at")
 cctv_service = make_service(CctvEvent, order_by="recorded_at", id_field="event_id")
 shift_log_service = make_service(ShiftLog, order_by="shift_start", id_field="shift_log_id")
@@ -46,6 +49,38 @@ async def get_worker(worker_id: str, session: SessionDep):
     if worker is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Worker '{worker_id}' not found")
     return worker
+
+
+@router.post(
+    "/workers", response_model=WorkerOut, status_code=status.HTTP_201_CREATED, tags=["Workers"], summary="Add a worker"
+)
+async def create_worker(payload: WorkerCreate, session: SessionDep):
+    try:
+        return await worker_service.create_item(session, payload.model_dump())
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.patch("/workers/{worker_id}", response_model=WorkerOut, tags=["Workers"], summary="Update a worker")
+async def update_worker(worker_id: str, payload: WorkerUpdate, session: SessionDep):
+    values = payload.model_dump(exclude_unset=True)
+    try:
+        worker = await worker_service.update_item(session, worker_id, values)
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    if worker is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Worker '{worker_id}' not found")
+    return worker
+
+
+@router.delete("/workers/{worker_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Workers"], summary="Remove a worker")
+async def delete_worker(worker_id: str, session: SessionDep):
+    try:
+        deleted = await worker_service.delete_item(session, worker_id)
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    if not deleted:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Worker '{worker_id}' not found")
 
 
 @router.get(

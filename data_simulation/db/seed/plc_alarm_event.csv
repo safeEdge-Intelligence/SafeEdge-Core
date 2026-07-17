@@ -1,3 +1,15 @@
 alarm_id,zone_id,sensor_id,alarm_type,severity,message,raised_at,cleared_at,acknowledged
 1,ZONE_D,VIB-D01,HIGH,WARNING,Vibration on rotating equipment exceeded 3.5 mm/s - bearing wear suspected,2026-07-04T05:47:45+00:00,,True
 2,ZONE_B,TANK-B01,LOW,INFO,Storage tank level dropped below 50% during scheduled offtake,2026-07-04T05:59:15+00:00,2026-07-04T06:17:15+00:00,True
+3,EDGE_01,GAS-E01,HIGH,CRITICAL,Synthetic training alarm for EDGE_01 (hot_work + high gas + maintenance overlap -> CRITICAL),2026-07-05T00:00:00+00:00,,true
+4,EDGE_03,GAS-E03,HIGH,WARNING,"Synthetic training alarm for EDGE_03 (electrical permit + moderate gas, no maintenance -> WARNING)",2026-07-05T02:00:00+00:00,,true
+5,EDGE_09,GAS-E09,HIGH,CRITICAL,Synthetic training alarm for EDGE_09 (multiple critical PLC alarms but low gas -> MONITOR (alarm-n),2026-07-05T08:00:00+00:00,,true
+6,EDGE_09,GAS-E09,HIGH,CRITICAL,Synthetic training alarm for EDGE_09 (multiple critical PLC alarms but low gas -> MONITOR (alarm-n),2026-07-05T08:00:00+00:00,,true
+7,EDGE_09,GAS-E09,HIGH,CRITICAL,Synthetic training alarm for EDGE_09 (multiple critical PLC alarms but low gas -> MONITOR (alarm-n),2026-07-05T08:00:00+00:00,,true
+8,EDGE_09,GAS-E09,HIGH,WARNING,Synthetic training alarm for EDGE_09 (multiple critical PLC alarms but low gas -> MONITOR (alarm-n),2026-07-05T08:00:00+00:00,,true
+9,EDGE_09,GAS-E09,HIGH,WARNING,Synthetic training alarm for EDGE_09 (multiple critical PLC alarms but low gas -> MONITOR (alarm-n),2026-07-05T08:00:00+00:00,,true
+10,EDGE_14,GAS-E14,HIGH,CRITICAL,Synthetic training alarm for EDGE_14 (saturated maximum -> CRITICAL (score clamped to 1.0)),2026-07-05T13:00:00+00:00,,true
+11,EDGE_14,GAS-E14,HIGH,CRITICAL,Synthetic training alarm for EDGE_14 (saturated maximum -> CRITICAL (score clamped to 1.0)),2026-07-05T13:00:00+00:00,,true
+12,EDGE_15,GAS-E15,HIGH,WARNING,"Synthetic training alarm for EDGE_15 (electrical permit + maintenance overlap, moderate gas -> WAR)",2026-07-05T14:00:00+00:00,,true
+13,EDGE_18,GAS-E18,HIGH,CRITICAL,Synthetic training alarm for EDGE_18 (zone 1 of a simultaneous two-zone incident -> CRITICAL),2026-07-05T17:00:00+00:00,,true
+14,EDGE_19,GAS-E19,HIGH,CRITICAL,Synthetic training alarm for EDGE_19 (zone 2 of a simultaneous two-zone incident -> CRITICAL),2026-07-05T17:00:00+00:00,,true

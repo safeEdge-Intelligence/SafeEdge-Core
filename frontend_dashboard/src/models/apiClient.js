@@ -12,6 +12,29 @@ export class ApiError extends Error {
   }
 }
 
+async function handleResponse(response) {
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(body?.detail ?? response.statusText, response.status);
+  }
+  if (response.status === 204) return null;
+  return response.json();
+}
+
+async function request(method, url, body) {
+  let response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError("Could not reach the API — is the backend running?", 0);
+  }
+  return handleResponse(response);
+}
+
 export async function apiGet(baseUrl, path, params = {}) {
   const url = new URL(`${baseUrl}${path}`);
   for (const [key, value] of Object.entries(params)) {
@@ -19,17 +42,17 @@ export async function apiGet(baseUrl, path, params = {}) {
       url.searchParams.set(key, value);
     }
   }
+  return request("GET", url);
+}
 
-  let response;
-  try {
-    response = await fetch(url);
-  } catch {
-    throw new ApiError("Could not reach the API — is the backend running?", 0);
-  }
+export function apiPost(baseUrl, path, body) {
+  return request("POST", `${baseUrl}${path}`, body);
+}
 
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    throw new ApiError(body?.detail ?? response.statusText, response.status);
-  }
-  return response.json();
+export function apiPatch(baseUrl, path, body) {
+  return request("PATCH", `${baseUrl}${path}`, body);
+}
+
+export function apiDelete(baseUrl, path) {
+  return request("DELETE", `${baseUrl}${path}`);
 }

@@ -7,14 +7,23 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.deps import PaginationDep, SessionDep
-from app.api.wiring import make_service
+from app.api.wiring import make_mutable_service, make_service
+from app.core.exceptions import IntegrityConflictError
 from app.models import ActuatorState, IotSensor, OtNetworkLog, PlcAlarmEvent, ScadaTagReading
-from app.schemas import ActuatorStateOut, IotSensorOut, OtNetworkLogOut, PlcAlarmEventOut, ScadaTagReadingOut
+from app.schemas import (
+    ActuatorStateOut,
+    IotSensorCreate,
+    IotSensorOut,
+    IotSensorUpdate,
+    OtNetworkLogOut,
+    PlcAlarmEventOut,
+    ScadaTagReadingOut,
+)
 from app.schemas.common import PageResponse
 
 router = APIRouter(tags=["SCADA"])
 
-iot_sensor_service = make_service(IotSensor, order_by="sensor_id", id_field="sensor_id")
+iot_sensor_service = make_mutable_service(IotSensor, order_by="sensor_id", id_field="sensor_id")
 scada_reading_service = make_service(ScadaTagReading, order_by="recorded_at")
 actuator_service = make_service(ActuatorState, order_by="changed_at")
 plc_alarm_service = make_service(PlcAlarmEvent, order_by="raised_at", id_field="alarm_id")
@@ -38,6 +47,38 @@ async def get_iot_sensor(sensor_id: str, session: SessionDep):
     if sensor is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Sensor '{sensor_id}' not found")
     return sensor
+
+
+@router.post(
+    "/iot-sensors", response_model=IotSensorOut, status_code=status.HTTP_201_CREATED, summary="Register an IoT sensor"
+)
+async def create_iot_sensor(payload: IotSensorCreate, session: SessionDep):
+    try:
+        return await iot_sensor_service.create_item(session, payload.model_dump())
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.patch("/iot-sensors/{sensor_id}", response_model=IotSensorOut, summary="Update an IoT sensor")
+async def update_iot_sensor(sensor_id: str, payload: IotSensorUpdate, session: SessionDep):
+    values = payload.model_dump(exclude_unset=True)
+    try:
+        sensor = await iot_sensor_service.update_item(session, sensor_id, values)
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    if sensor is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Sensor '{sensor_id}' not found")
+    return sensor
+
+
+@router.delete("/iot-sensors/{sensor_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Decommission an IoT sensor")
+async def delete_iot_sensor(sensor_id: str, session: SessionDep):
+    try:
+        deleted = await iot_sensor_service.delete_item(session, sensor_id)
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    if not deleted:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Sensor '{sensor_id}' not found")
 
 
 @router.get(

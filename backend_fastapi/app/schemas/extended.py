@@ -3,6 +3,24 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
+class WorkerCreate(BaseModel):
+    worker_id: str
+    full_name: str
+    role: str
+    assigned_zone_id: str | None = None
+    ppe_required: str = "Helmet,Vest,Goggles"
+
+
+class WorkerUpdate(BaseModel):
+    """All fields optional: PATCH semantics. worker_id (the primary key) is
+    intentionally not updatable here."""
+
+    full_name: str | None = None
+    role: str | None = None
+    assigned_zone_id: str | None = None
+    ppe_required: str | None = None
+
+
 class WorkerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

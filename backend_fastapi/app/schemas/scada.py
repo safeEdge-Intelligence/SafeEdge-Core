@@ -3,6 +3,24 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
+class IotSensorCreate(BaseModel):
+    sensor_id: str
+    zone_id: str
+    sensor_type: str
+    unit: str
+    install_location: str | None = None
+
+
+class IotSensorUpdate(BaseModel):
+    """All fields optional: PATCH semantics. sensor_id (the primary key) is
+    intentionally not updatable here."""
+
+    zone_id: str | None = None
+    sensor_type: str | None = None
+    unit: str | None = None
+    install_location: str | None = None
+
+
 class IotSensorOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
