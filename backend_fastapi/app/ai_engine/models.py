@@ -73,7 +73,16 @@ class RecommendationResult(BaseModel):
 
 class AIResponse(BaseModel):
     zone: str
+
+    # Rule Engine Output
     risk_score: float
     risk_level: str
+
+    # ML Output
+    ml_prediction: str
+
+    # Explanation
     reasons: List[str]
+
+    # Recommendation
     recommendations: List[str]
