@@ -9,10 +9,15 @@ function formatCell(column, value) {
   return String(value);
 }
 
-export default function DataTable({ columns, rows, idField }) {
+// onEdit/onDelete are optional — only resources with a `mutable` config pass
+// them (see ResourcePage), so the 15 read-only resources render exactly as
+// before with no actions column.
+export default function DataTable({ columns, rows, idField, onEdit, onDelete }) {
   if (rows.length === 0) {
     return <p className="empty-state">No rows match the current filters.</p>;
   }
+
+  const showActions = Boolean(onEdit || onDelete);
 
   return (
     <div className="table-scroll">
@@ -22,6 +27,7 @@ export default function DataTable({ columns, rows, idField }) {
             {columns.map((column) => (
               <th key={column}>{column.replaceAll("_", " ")}</th>
             ))}
+            {showActions && <th>actions</th>}
           </tr>
         </thead>
         <tbody>
@@ -30,6 +36,20 @@ export default function DataTable({ columns, rows, idField }) {
               {columns.map((column) => (
                 <td key={column}>{formatCell(column, row[column])}</td>
               ))}
+              {showActions && (
+                <td className="row-actions">
+                  {onEdit && (
+                    <button type="button" className="btn-link" onClick={() => onEdit(row)}>
+                      Edit
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button type="button" className="btn-link btn-link-danger" onClick={() => onDelete(row)}>
+                      Delete
+                    </button>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

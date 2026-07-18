@@ -3,6 +3,20 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
+class ZoneCreate(BaseModel):
+    zone_id: str
+    zone_name: str
+    description: str | None = None
+
+
+class ZoneUpdate(BaseModel):
+    """All fields optional: PATCH semantics, only supplied fields change. zone_id
+    (the primary key) is intentionally not updatable here."""
+
+    zone_name: str | None = None
+    description: str | None = None
+
+
 class ZoneOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -7,7 +7,8 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.deps import PaginationDep, SessionDep
-from app.api.wiring import make_service
+from app.api.wiring import make_mutable_service, make_service
+from app.core.exceptions import IntegrityConflictError
 from app.models import CompoundRiskEvent, MaintenanceRecord, RagMatch, SensorReading, WorkPermit, Zone
 from app.schemas import (
     CompoundRiskEventOut,
@@ -15,13 +16,15 @@ from app.schemas import (
     RagMatchOut,
     SensorReadingOut,
     WorkPermitOut,
+    ZoneCreate,
     ZoneOut,
+    ZoneUpdate,
 )
 from app.schemas.common import PageResponse
 
 router = APIRouter()
 
-zone_service = make_service(Zone, order_by="zone_id", id_field="zone_id")
+zone_service = make_mutable_service(Zone, order_by="zone_id", id_field="zone_id")
 permit_service = make_service(WorkPermit, order_by="valid_from", id_field="permit_id")
 sensor_reading_service = make_service(SensorReading, order_by="recorded_at")
 maintenance_service = make_service(MaintenanceRecord, order_by="recorded_at", id_field="maintenance_id")
@@ -40,6 +43,38 @@ async def get_zone(zone_id: str, session: SessionDep):
     if zone is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zone '{zone_id}' not found")
     return zone
+
+
+@router.post(
+    "/zones", response_model=ZoneOut, status_code=status.HTTP_201_CREATED, tags=["Zones"], summary="Create a zone"
+)
+async def create_zone(payload: ZoneCreate, session: SessionDep):
+    try:
+        return await zone_service.create_item(session, payload.model_dump())
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.patch("/zones/{zone_id}", response_model=ZoneOut, tags=["Zones"], summary="Update a zone")
+async def update_zone(zone_id: str, payload: ZoneUpdate, session: SessionDep):
+    values = payload.model_dump(exclude_unset=True)
+    try:
+        zone = await zone_service.update_item(session, zone_id, values)
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    if zone is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zone '{zone_id}' not found")
+    return zone
+
+
+@router.delete("/zones/{zone_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Zones"], summary="Delete a zone")
+async def delete_zone(zone_id: str, session: SessionDep):
+    try:
+        deleted = await zone_service.delete_item(session, zone_id)
+    except IntegrityConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    if not deleted:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zone '{zone_id}' not found")
 
 
 @router.get("/permits", response_model=PageResponse[WorkPermitOut], tags=["Permits"], summary="List work permits")

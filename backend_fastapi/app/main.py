@@ -19,8 +19,9 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="SafeEdge Intelligence API",
-    description="Read API over the SafeEdge plant safety dataset — zones, telemetry, permits, "
-    "maintenance, compound risk events, RAG citations, workers, CCTV, and SCADA/IoT layers.",
+    description="API over the SafeEdge plant safety dataset — zones, telemetry, permits, "
+    "maintenance, compound risk events, RAG citations, workers, CCTV, and SCADA/IoT layers. "
+    "Read-only except for zone and IoT sensor management (full CRUD).",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -29,7 +30,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 

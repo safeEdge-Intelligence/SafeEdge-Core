@@ -3,12 +3,17 @@
 // enough to get a nav entry, a filterable table, and pagination for free —
 // mirrors the backend's registry-driven route wiring.
 
-import { API_BASE_URL, apiGet } from "./apiClient";
+import { API_BASE_URL, apiDelete, apiGet, apiPatch, apiPost } from "./apiClient";
 
 const TEXT = "text";
 const DATE = "date";
 const BOOL = "bool";
 
+// Only zones and iot-sensors are backed by write endpoints on the backend
+// (see backend_fastapi/app/api/routes/core.py + scada.py) — every other
+// resource here has no `mutable` block and ResourcePage never renders
+// create/edit/delete UI for it, mirroring the backend's ISP split between
+// AbstractRepository (read-only) and MutableRepository.
 export const RESOURCES = [
   {
     key: "zones",
@@ -17,6 +22,18 @@ export const RESOURCES = [
     path: "zones",
     columns: ["zone_id", "zone_name", "description"],
     filters: [],
+    mutable: {
+      idField: "zone_id",
+      createFields: [
+        { key: "zone_id", label: "Zone ID", type: TEXT, required: true },
+        { key: "zone_name", label: "Zone name", type: TEXT, required: true },
+        { key: "description", label: "Description", type: TEXT },
+      ],
+      editFields: [
+        { key: "zone_name", label: "Zone name", type: TEXT, required: true },
+        { key: "description", label: "Description", type: TEXT },
+      ],
+    },
   },
   {
     key: "permits",
@@ -107,6 +124,22 @@ export const RESOURCES = [
       { key: "zone_id", label: "Zone", type: TEXT },
       { key: "role", label: "Role", type: TEXT },
     ],
+    mutable: {
+      idField: "worker_id",
+      createFields: [
+        { key: "worker_id", label: "Worker ID", type: TEXT, required: true },
+        { key: "full_name", label: "Full name", type: TEXT, required: true },
+        { key: "role", label: "Role", type: TEXT, required: true },
+        { key: "assigned_zone_id", label: "Assigned zone ID", type: TEXT },
+        { key: "ppe_required", label: "PPE required", type: TEXT, required: true },
+      ],
+      editFields: [
+        { key: "full_name", label: "Full name", type: TEXT, required: true },
+        { key: "role", label: "Role", type: TEXT, required: true },
+        { key: "assigned_zone_id", label: "Assigned zone ID", type: TEXT },
+        { key: "ppe_required", label: "PPE required", type: TEXT, required: true },
+      ],
+    },
   },
   {
     key: "worker-locations",
@@ -189,6 +222,22 @@ export const RESOURCES = [
       { key: "zone_id", label: "Zone", type: TEXT },
       { key: "sensor_type", label: "Sensor type", type: TEXT },
     ],
+    mutable: {
+      idField: "sensor_id",
+      createFields: [
+        { key: "sensor_id", label: "Sensor ID", type: TEXT, required: true },
+        { key: "zone_id", label: "Zone ID", type: TEXT, required: true },
+        { key: "sensor_type", label: "Sensor type", type: TEXT, required: true },
+        { key: "unit", label: "Unit", type: TEXT, required: true },
+        { key: "install_location", label: "Install location", type: TEXT },
+      ],
+      editFields: [
+        { key: "zone_id", label: "Zone ID", type: TEXT, required: true },
+        { key: "sensor_type", label: "Sensor type", type: TEXT, required: true },
+        { key: "unit", label: "Unit", type: TEXT, required: true },
+        { key: "install_location", label: "Install location", type: TEXT },
+      ],
+    },
   },
   {
     key: "scada-readings",
@@ -252,4 +301,20 @@ export function getResourceConfig(key) {
 
 export function fetchResourceList(resourceConfig, params = {}) {
   return apiGet(API_BASE_URL, `/${resourceConfig.path}`, params);
+}
+
+// The three functions below only ever get called for resources with a
+// `mutable` block — callers are expected to check resourceConfig.mutable
+// first (ResourcePage does), same as the backend only wiring create/update/
+// delete routes for zone and iot_sensor in the first place.
+export function createResourceItem(resourceConfig, payload) {
+  return apiPost(API_BASE_URL, `/${resourceConfig.path}`, payload);
+}
+
+export function updateResourceItem(resourceConfig, itemId, payload) {
+  return apiPatch(API_BASE_URL, `/${resourceConfig.path}/${encodeURIComponent(itemId)}`, payload);
+}
+
+export function deleteResourceItem(resourceConfig, itemId) {
+  return apiDelete(API_BASE_URL, `/${resourceConfig.path}/${encodeURIComponent(itemId)}`);
 }
