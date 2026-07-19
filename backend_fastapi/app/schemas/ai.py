@@ -5,6 +5,7 @@ class AIPredictionOut(BaseModel):
     zone: str
     risk_score: float
     risk_level: str
+    alarm: bool
     reasons: list[str]
     recommendations: list[str]
 

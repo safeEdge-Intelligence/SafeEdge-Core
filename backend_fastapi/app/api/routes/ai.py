@@ -9,7 +9,7 @@ independent risk-scoring systems" section. Do not conflate them.
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, select
@@ -28,6 +28,22 @@ _ai_inference_service = AIInferenceService()
 
 RECENT_SENSOR_READINGS = 20
 RECENT_CCTV_EVENTS = 20
+
+# The frontend polls this endpoint every few seconds for every zone (for the
+# live auto-refreshing dashboard). Without these, a zone sitting at CRITICAL
+# would re-email on every single poll and flood compound_risk_event with a
+# near-duplicate row every few seconds, forever. In-memory + per-process is
+# fine here: one backend instance, and losing this state on restart just
+# means one extra alert/row, not a correctness problem.
+EMAIL_COOLDOWN = timedelta(minutes=5)
+HISTORY_COOLDOWN = timedelta(seconds=30)
+_last_email_sent_at: dict[str, datetime] = {}
+_last_history_written_at: dict[str, datetime] = {}
+
+
+def _cooldown_elapsed(tracker: dict[str, datetime], zone_id: str, cooldown: timedelta) -> bool:
+    last = tracker.get(zone_id)
+    return last is None or (datetime.now(timezone.utc) - last) >= cooldown
 
 
 @router.get("/health")
@@ -116,18 +132,33 @@ async def predict(zone_id: str, session: SessionDep):
         maintenance=maintenance,
     )
     prediction = result["prediction"]
+    # ai_engine (app/ai_engine/risk_engine.py) only returns risk_score/risk_level
+    # -- this alarm flag is computed here, not in ai_engine, to keep that module
+    # untouched. HIGH and CRITICAL are both alarm-worthy; MEDIUM/LOW are not.
+    prediction["alarm"] = prediction["risk_level"] in ("CRITICAL", "HIGH")
+    if prediction["alarm"]:
+        logger.warning("ALARM RINGING for zone %s (risk_level=%s)", zone_id, prediction["risk_level"])
+    else:
+        logger.info("No alarm for zone %s (risk_level=%s)", zone_id, prediction["risk_level"])
 
     logger.info(
         "AI prediction for zone %s: risk_score=%s risk_level=%s reasons=%s",
         zone_id, prediction["risk_score"], prediction["risk_level"], prediction["reasons"],
     )
 
-    _record_as_risk_event(session, zone_id, prediction)
-    await session.commit()
+    if _cooldown_elapsed(_last_history_written_at, zone_id, HISTORY_COOLDOWN):
+        _record_as_risk_event(session, zone_id, prediction)
+        await session.commit()
+        _last_history_written_at[zone_id] = datetime.now(timezone.utc)
 
     email_alert_sent = False
     if prediction["risk_level"] == "CRITICAL":
-        email_alert_sent = await send_critical_alert(zone_id, prediction, result["generated_at"])
+        if _cooldown_elapsed(_last_email_sent_at, zone_id, EMAIL_COOLDOWN):
+            email_alert_sent = await send_critical_alert(zone_id, prediction, result["generated_at"])
+            if email_alert_sent:
+                _last_email_sent_at[zone_id] = datetime.now(timezone.utc)
+        else:
+            logger.info("AI prediction for zone %s is CRITICAL but alert email is on cooldown -- skipping resend", zone_id)
     else:
         logger.info("AI prediction for zone %s is %s -- no alert email needed", zone_id, prediction["risk_level"])
 

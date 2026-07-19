@@ -455,49 +455,49 @@ button {
   margin-bottom: 4px;
 }
 
-.ai-predict-form {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  margin: 20px 0;
-  padding: 16px;
+.ai-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.ai-zone-card {
   background: var(--surface);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
   border-radius: 10px;
+  padding: 16px 18px;
+  transition: border-left-color 0.2s ease;
 }
 
-.ai-predict-form .form-field {
-  flex: 1;
-  max-width: 320px;
+.ai-zone-card-critical {
+  border-left-color: var(--risk-high);
 }
 
-.ai-predict-form select {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 0.9rem;
+.ai-zone-card-warning,
+.ai-zone-card-high {
+  border-left-color: var(--risk-medium);
 }
 
-.ai-result-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 24px;
+.ai-zone-card-medium {
+  border-left-color: var(--risk-medium);
 }
 
-.ai-result-header {
+.ai-zone-card-low,
+.ai-zone-card-monitor {
+  border-left-color: var(--risk-low);
+}
+
+.ai-zone-card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
 }
 
-.ai-result-zone {
-  font-size: 1.2rem;
+.ai-zone-card-name {
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -510,26 +510,12 @@ button {
 .ai-result-score {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
-.ai-result-score-value {
-  font-size: 2rem;
+.ai-zone-card-score {
+  font-size: 1.4rem;
   font-weight: 700;
-}
-
-.ai-result-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-
-.ai-result-columns h3 {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-dim);
-  margin-bottom: 10px;
 }
 
 .ai-result-list {
@@ -537,14 +523,18 @@ button {
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 0.9rem;
+  gap: 4px;
+  font-size: 0.85rem;
 }
 
-@media (max-width: 700px) {
-  .ai-result-columns {
-    grid-template-columns: 1fr;
-  }
+.ai-zone-card-reasons {
+  margin-top: 10px;
+}
+
+.ai-zone-card-updated {
+  margin-top: 12px;
+  color: var(--text-dim);
+  font-size: 0.72rem;
 }
 
 .mail-status {
@@ -552,11 +542,6 @@ button {
   padding: 8px 12px;
   border-radius: 6px;
   margin-bottom: 16px;
-}
-
-.mail-status-neutral {
-  color: var(--text-dim);
-  background: var(--bg);
 }
 
 .mail-status-ok {
@@ -567,4 +552,29 @@ button {
 .mail-status-warn {
   color: var(--risk-medium);
   background: rgba(201, 139, 31, 0.1);
+}
+
+.alarm-flag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  margin: 0 0 10px;
+}
+
+.alarm-flag-on {
+  color: var(--risk-high);
+  background: rgba(214, 73, 58, 0.14);
+  animation: alarm-pulse 1.4s ease-in-out infinite;
+}
+
+.alarm-flag-off {
+  color: var(--text-dim);
+  background: var(--bg);
+  font-weight: 400;
+}
+
+@keyframes alarm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
