@@ -1,6 +1,29 @@
-from fastapi import APIRouter
+"""AI risk-prediction endpoint.
+
+Fetches a zone's recent context from Postgres, hands it to AIInferenceService
+(app/services/ai_service.py -> app/ai_engine/), and returns the prediction.
+
+This is the separate 0-100 point-weighted rule engine, NOT the Weighted
+Contextual Scoring Model behind /risk-events -- see CLAUDE.md's "two
+independent risk-scoring systems" section. Do not conflate them.
+"""
+
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, HTTPException, status
+from sqlalchemy import func, select
+
+from app.api.deps import SessionDep
+from app.models import CctvEvent, CompoundRiskEvent, MaintenanceRecord, PlcAlarmEvent, SensorReading, WorkerLocation, Zone
+from app.schemas.ai import AIPredictResponse
+from app.services.ai_service import AIInferenceService
 
 router = APIRouter(prefix="/ai", tags=["AI"])
+
+_ai_inference_service = AIInferenceService()
+
+RECENT_SENSOR_READINGS = 20
+RECENT_CCTV_EVENTS = 20
 
 
 @router.get("/health")
@@ -8,12 +31,115 @@ async def health():
     return {
         "engine": "SafeEdge AI Engine",
         "status": "running",
-        "version": "1.0.0"
+        "version": "1.0.0",
     }
 
 
-@router.post("/predict/{zone_id}")
-async def predict(zone_id: str):
-    return {
-        "message": f"Prediction endpoint for zone {zone_id} is under development."
-    }
+@router.post(
+    "/predict/{zone_id}",
+    response_model=AIPredictResponse,
+    summary="Run the rule-based AI engine against a zone's recent context",
+)
+async def predict(zone_id: str, session: SessionDep):
+    zone = await session.get(Zone, zone_id)
+    if zone is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zone '{zone_id}' not found")
+
+    sensors = (
+        await session.execute(
+            select(SensorReading)
+            .where(SensorReading.zone_id == zone_id)
+            .order_by(SensorReading.recorded_at.desc())
+            .limit(RECENT_SENSOR_READINGS)
+        )
+    ).scalars().all()
+
+    cctv = (
+        await session.execute(
+            select(CctvEvent)
+            .where(CctvEvent.zone_id == zone_id)
+            .order_by(CctvEvent.recorded_at.desc())
+            .limit(RECENT_CCTV_EVENTS)
+        )
+    ).scalars().all()
+
+    # "Workers currently in this zone" = the most recent location-ping
+    # timestamp for the zone, not its entire location history -- otherwise
+    # every historical ping would count as if that worker were still there.
+    latest_ping = await session.scalar(
+        select(func.max(WorkerLocation.recorded_at)).where(WorkerLocation.zone_id == zone_id)
+    )
+    workers = []
+    if latest_ping is not None:
+        # worker_location.recorded_at is TIMESTAMPTZ in Postgres, but the ORM
+        # column is declared as a bare `Mapped[datetime]` (naive) -- asyncpg
+        # hands back a tz-aware value from func.max(), which then can't be
+        # bound as a parameter against a column SQLAlchemy thinks is naive.
+        # Strip it before reusing it in the query below.
+        latest_ping = latest_ping.replace(tzinfo=None)
+        workers = (
+            await session.execute(
+                select(WorkerLocation).where(
+                    WorkerLocation.zone_id == zone_id, WorkerLocation.recorded_at == latest_ping
+                )
+            )
+        ).scalars().all()
+
+    # Only unresolved alarms -- one that already cleared last week shouldn't
+    # keep contributing to today's score.
+    alarms = (
+        await session.execute(
+            select(PlcAlarmEvent).where(PlcAlarmEvent.zone_id == zone_id, PlcAlarmEvent.cleared_at.is_(None))
+        )
+    ).scalars().all()
+
+    maintenance = (
+        await session.execute(select(MaintenanceRecord).where(MaintenanceRecord.zone_id == zone_id))
+    ).scalars().all()
+
+    result = await _ai_inference_service.predict(
+        zone=zone,
+        sensors=sensors,
+        cctv=cctv,
+        workers=workers,
+        alarms=alarms,
+        maintenance=maintenance,
+    )
+
+    _record_as_risk_event(session, zone_id, result["prediction"])
+    await session.commit()
+
+    return result
+
+
+def _record_as_risk_event(session, zone_id: str, prediction: dict) -> None:
+    """Best-effort history trail: reuses compound_risk_event so the existing
+    /risk-events endpoint and frontend page can show ai_engine predictions
+    too, without a schema change.
+
+    The mapping is necessarily lossy: a_score/b_multiplier/c_floor don't have
+    a real meaning for a point-scored engine, so a_score and risk_score both
+    hold the same 0-1 normalized value, b_multiplier=1.0 and c_floor=0.0 are
+    neutral placeholders (a_score * 1.0 + 0.0 == risk_score, so the row is at
+    least internally consistent with the formula's own shape), and `decision`
+    is recomputed from that normalized score using the SAME >=0.80/>=0.50
+    thresholds the formula-based rows use -- not a hand mapping of
+    risk_level's CRITICAL/HIGH/MEDIUM/LOW vocabulary -- so every row in this
+    table stays comparable no matter which engine produced it. reasons/
+    recommendations aren't persisted anywhere: there's no column for them.
+    """
+    normalized_score = round(min(1.0, max(0.0, prediction["risk_score"] / 100.0)), 4)
+    decision = "CRITICAL" if normalized_score >= 0.80 else "WARNING" if normalized_score >= 0.50 else "MONITOR"
+    session.add(
+        CompoundRiskEvent(
+            zone_id=zone_id,
+            permit_id=None,
+            a_score=normalized_score,
+            b_multiplier=1.0,
+            c_floor=0.0,
+            risk_score=normalized_score,
+            decision=decision,
+            # Same naive-vs-aware ORM quirk as the worker_location query above.
+            detected_at=datetime.now(timezone.utc).replace(tzinfo=None),
+        )
+    )

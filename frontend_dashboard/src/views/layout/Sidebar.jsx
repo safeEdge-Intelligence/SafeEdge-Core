@@ -7,6 +7,14 @@ export default function Sidebar() {
   return (
     <nav className="sidebar">
       <div className="sidebar-brand">SafeEdge Intelligence</div>
+
+      <div className="sidebar-section">
+        <div className="sidebar-section-title">Tools</div>
+        <NavLink to="/ai-prediction" className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}>
+          AI Risk Prediction
+        </NavLink>
+      </div>
+
       {SECTIONS.map((section) => (
         <div key={section} className="sidebar-section">
           <div className="sidebar-section-title">{section}</div>
