@@ -546,3 +546,25 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+.mail-status {
+  font-size: 0.85rem;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.mail-status-neutral {
+  color: var(--text-dim);
+  background: var(--bg);
+}
+
+.mail-status-ok {
+  color: var(--risk-low);
+  background: rgba(41, 135, 90, 0.1);
+}
+
+.mail-status-warn {
+  color: var(--risk-medium);
+  background: rgba(201, 139, 31, 0.1);
+}

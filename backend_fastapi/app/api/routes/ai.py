@@ -8,15 +8,19 @@ Contextual Scoring Model behind /risk-events -- see CLAUDE.md's "two
 independent risk-scoring systems" section. Do not conflate them.
 """
 
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, select
 
 from app.api.deps import SessionDep
+from app.core.email_alert import send_critical_alert
 from app.models import CctvEvent, CompoundRiskEvent, MaintenanceRecord, PlcAlarmEvent, SensorReading, WorkerLocation, Zone
 from app.schemas.ai import AIPredictResponse
 from app.services.ai_service import AIInferenceService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/ai", tags=["AI"])
 
@@ -97,6 +101,12 @@ async def predict(zone_id: str, session: SessionDep):
         await session.execute(select(MaintenanceRecord).where(MaintenanceRecord.zone_id == zone_id))
     ).scalars().all()
 
+    logger.info(
+        "AI predict context for zone %s: %d sensor readings, %d cctv events, %d workers present, "
+        "%d unresolved alarms, %d maintenance records",
+        zone_id, len(sensors), len(cctv), len(workers), len(alarms), len(maintenance),
+    )
+
     result = await _ai_inference_service.predict(
         zone=zone,
         sensors=sensors,
@@ -105,10 +115,23 @@ async def predict(zone_id: str, session: SessionDep):
         alarms=alarms,
         maintenance=maintenance,
     )
+    prediction = result["prediction"]
 
-    _record_as_risk_event(session, zone_id, result["prediction"])
+    logger.info(
+        "AI prediction for zone %s: risk_score=%s risk_level=%s reasons=%s",
+        zone_id, prediction["risk_score"], prediction["risk_level"], prediction["reasons"],
+    )
+
+    _record_as_risk_event(session, zone_id, prediction)
     await session.commit()
 
+    email_alert_sent = False
+    if prediction["risk_level"] == "CRITICAL":
+        email_alert_sent = await send_critical_alert(zone_id, prediction, result["generated_at"])
+    else:
+        logger.info("AI prediction for zone %s is %s -- no alert email needed", zone_id, prediction["risk_level"])
+
+    result["email_alert_sent"] = email_alert_sent
     return result
 
 

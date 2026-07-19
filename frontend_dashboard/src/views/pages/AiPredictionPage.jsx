@@ -63,6 +63,8 @@ export default function AiPredictionPage() {
             </div>
           </div>
 
+          <MailStatus riskLevel={prediction.risk_level} sent={result.email_alert_sent} />
+
           <div className="ai-result-columns">
             <div>
               <h3>Reasons</h3>
@@ -88,5 +90,20 @@ export default function AiPredictionPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function MailStatus({ riskLevel, sent }) {
+  if (riskLevel !== "CRITICAL") {
+    return <p className="mail-status mail-status-neutral">No alert email needed — risk level is {riskLevel}.</p>;
+  }
+  if (sent) {
+    return <p className="mail-status mail-status-ok">✓ CRITICAL alert email sent.</p>;
+  }
+  return (
+    <p className="mail-status mail-status-warn">
+      CRITICAL, but no alert email was sent — SMTP isn't configured (see backend_fastapi/.env) or the send failed;
+      check the backend log.
+    </p>
   );
 }

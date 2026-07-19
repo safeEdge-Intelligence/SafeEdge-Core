@@ -14,3 +14,4 @@ class AIPredictResponse(BaseModel):
     version: str
     generated_at: str
     prediction: AIPredictionOut
+    email_alert_sent: bool = False
