@@ -186,7 +186,11 @@ async def get_network_log(packet_id: int, session: SessionDep):
 @router.post("/scada-readings", response_model=ScadaTagReadingOut, status_code=status.HTTP_201_CREATED, summary="Add a SCADA reading")
 async def create_scada_reading(payload: ScadaTagReadingCreate, session: SessionDep):
     try:
-        new_reading = ScadaTagReading(**payload.model_dump())
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_reading = ScadaTagReading(**data)
         session.add(new_reading)
         await session.commit()
         await session.refresh(new_reading)
@@ -199,7 +203,11 @@ async def create_scada_reading(payload: ScadaTagReadingCreate, session: SessionD
 @router.post("/actuator-states", response_model=ActuatorStateOut, status_code=status.HTTP_201_CREATED, summary="Add an actuator state")
 async def create_actuator_state(payload: ActuatorStateCreate, session: SessionDep):
     try:
-        new_state = ActuatorState(**payload.model_dump())
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_state = ActuatorState(**data)
         session.add(new_state)
         await session.commit()
         await session.refresh(new_state)
@@ -212,7 +220,11 @@ async def create_actuator_state(payload: ActuatorStateCreate, session: SessionDe
 @router.post("/plc-alarms", response_model=PlcAlarmEventOut, status_code=status.HTTP_201_CREATED, summary="Add a PLC alarm")
 async def create_plc_alarm(payload: PlcAlarmEventCreate, session: SessionDep):
     try:
-        new_alarm = PlcAlarmEvent(**payload.model_dump())
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_alarm = PlcAlarmEvent(**data)
         session.add(new_alarm)
         await session.commit()
         await session.refresh(new_alarm)
@@ -225,7 +237,11 @@ async def create_plc_alarm(payload: PlcAlarmEventCreate, session: SessionDep):
 @router.post("/network-logs", response_model=OtNetworkLogOut, status_code=status.HTTP_201_CREATED, summary="Add an OT network log")
 async def create_network_log(payload: OtNetworkLogCreate, session: SessionDep):
     try:
-        new_log = OtNetworkLog(**payload.model_dump())
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_log = OtNetworkLog(**data)
         session.add(new_log)
         await session.commit()
         await session.refresh(new_log)
