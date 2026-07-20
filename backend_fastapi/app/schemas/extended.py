@@ -89,3 +89,21 @@ class IncidentReportOut(BaseModel):
     root_cause: str
     regulatory_ref: str | None = None
     severity: str
+
+
+class WorkerLocationCreate(BaseModel):
+    worker_id: str
+    zone_id: str
+    pos_x: float
+    pos_y: float
+    recorded_at: datetime
+
+
+class CctvEventCreate(BaseModel):
+    camera_id: str
+    zone_id: str
+    event_type: str
+    confidence: float
+    recorded_at: datetime
+    details: str | None = None
+

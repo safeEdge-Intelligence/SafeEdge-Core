@@ -7,6 +7,8 @@ from app.schemas.core import (
     ZoneCreate,
     ZoneOut,
     ZoneUpdate,
+    SensorReadingCreate,
+    MaintenanceRecordCreate,
 )
 from app.schemas.extended import (
     CctvEventOut,
@@ -17,6 +19,8 @@ from app.schemas.extended import (
     WorkerLocationOut,
     WorkerOut,
     WorkerUpdate,
+    CctvEventCreate,
+    WorkerLocationCreate,
 )
 from app.schemas.scada import (
     ActuatorStateOut,
@@ -60,4 +64,8 @@ __all__ = [
     "ActuatorStateCreate",
     "PlcAlarmEventCreate",
     "OtNetworkLogCreate",
+    "SensorReadingCreate",
+    "MaintenanceRecordCreate",
+    "CctvEventCreate",
+    "WorkerLocationCreate",
 ]

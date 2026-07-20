@@ -19,6 +19,8 @@ from app.schemas import (
     ZoneCreate,
     ZoneOut,
     ZoneUpdate,
+    SensorReadingCreate,
+    MaintenanceRecordCreate,
 )
 from app.schemas.common import PageResponse
 
@@ -208,3 +210,37 @@ async def get_rag_match(match_id: int, session: SessionDep):
     if match is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"RAG match {match_id} not found")
     return match
+
+
+@router.post("/sensor-readings", response_model=SensorReadingOut, status_code=status.HTTP_201_CREATED, tags=["Telemetry"], summary="Add a sensor reading")
+async def create_sensor_reading(payload: SensorReadingCreate, session: SessionDep):
+    try:
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_reading = SensorReading(**data)
+        session.add(new_reading)
+        await session.commit()
+        await session.refresh(new_reading)
+        return new_reading
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post("/maintenance-records", response_model=MaintenanceRecordOut, status_code=status.HTTP_201_CREATED, tags=["Maintenance"], summary="Add a maintenance record")
+async def create_maintenance_record(payload: MaintenanceRecordCreate, session: SessionDep):
+    try:
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_record = MaintenanceRecord(**data)
+        session.add(new_record)
+        await session.commit()
+        await session.refresh(new_record)
+        return new_record
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc

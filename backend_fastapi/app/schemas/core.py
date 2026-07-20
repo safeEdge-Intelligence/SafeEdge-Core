@@ -84,3 +84,22 @@ class RagMatchOut(BaseModel):
     regulatory_ref: str
     rule_summary: str | None = None
     similarity_score: float | None = None
+
+
+class SensorReadingCreate(BaseModel):
+    sensor_id: str
+    zone_id: str
+    metric: str
+    value: float
+    status: str | None = None
+    recorded_at: datetime
+
+
+class MaintenanceRecordCreate(BaseModel):
+    zone_id: str
+    sensor_id: str | None = None
+    performed_by: str
+    action: str
+    outcome: str | None = None
+    recorded_at: datetime
+

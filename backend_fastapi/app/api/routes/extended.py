@@ -19,6 +19,8 @@ from app.schemas import (
     WorkerLocationOut,
     WorkerOut,
     WorkerUpdate,
+    CctvEventCreate,
+    WorkerLocationCreate,
 )
 from app.schemas.common import PageResponse
 
@@ -220,3 +222,37 @@ async def get_incident_report(incident_id: int, session: SessionDep):
     if report is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Incident report {incident_id} not found")
     return report
+
+
+@router.post("/worker-locations", response_model=WorkerLocationOut, status_code=status.HTTP_201_CREATED, tags=["Geospatial"], summary="Add a worker position ping")
+async def create_worker_location(payload: WorkerLocationCreate, session: SessionDep):
+    try:
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_location = WorkerLocation(**data)
+        session.add(new_location)
+        await session.commit()
+        await session.refresh(new_location)
+        return new_location
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post("/cctv-events", response_model=CctvEventOut, status_code=status.HTTP_201_CREATED, tags=["CCTV"], summary="Add a CCTV event")
+async def create_cctv_event(payload: CctvEventCreate, session: SessionDep):
+    try:
+        data = payload.model_dump()
+        for k, v in data.items():
+            if isinstance(v, datetime) and v.tzinfo is not None:
+                data[k] = v.replace(tzinfo=None)
+        new_event = CctvEvent(**data)
+        session.add(new_event)
+        await session.commit()
+        await session.refresh(new_event)
+        return new_event
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
