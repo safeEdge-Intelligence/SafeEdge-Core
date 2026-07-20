@@ -26,6 +26,10 @@ from app.schemas.scada import (
     OtNetworkLogOut,
     PlcAlarmEventOut,
     ScadaTagReadingOut,
+    ScadaTagReadingCreate,
+    ActuatorStateCreate,
+    PlcAlarmEventCreate,
+    OtNetworkLogCreate,
 )
 
 __all__ = [
@@ -52,4 +56,8 @@ __all__ = [
     "ActuatorStateOut",
     "PlcAlarmEventOut",
     "OtNetworkLogOut",
+    "ScadaTagReadingCreate",
+    "ActuatorStateCreate",
+    "PlcAlarmEventCreate",
+    "OtNetworkLogCreate",
 ]

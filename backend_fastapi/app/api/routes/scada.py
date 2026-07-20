@@ -18,6 +18,10 @@ from app.schemas import (
     OtNetworkLogOut,
     PlcAlarmEventOut,
     ScadaTagReadingOut,
+    ScadaTagReadingCreate,
+    ActuatorStateCreate,
+    PlcAlarmEventCreate,
+    OtNetworkLogCreate,
 )
 from app.schemas.common import PageResponse
 
@@ -177,3 +181,55 @@ async def get_network_log(packet_id: int, session: SessionDep):
     if log is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Network log {packet_id} not found")
     return log
+
+
+@router.post("/scada-readings", response_model=ScadaTagReadingOut, status_code=status.HTTP_201_CREATED, summary="Add a SCADA reading")
+async def create_scada_reading(payload: ScadaTagReadingCreate, session: SessionDep):
+    try:
+        new_reading = ScadaTagReading(**payload.model_dump())
+        session.add(new_reading)
+        await session.commit()
+        await session.refresh(new_reading)
+        return new_reading
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post("/actuator-states", response_model=ActuatorStateOut, status_code=status.HTTP_201_CREATED, summary="Add an actuator state")
+async def create_actuator_state(payload: ActuatorStateCreate, session: SessionDep):
+    try:
+        new_state = ActuatorState(**payload.model_dump())
+        session.add(new_state)
+        await session.commit()
+        await session.refresh(new_state)
+        return new_state
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post("/plc-alarms", response_model=PlcAlarmEventOut, status_code=status.HTTP_201_CREATED, summary="Add a PLC alarm")
+async def create_plc_alarm(payload: PlcAlarmEventCreate, session: SessionDep):
+    try:
+        new_alarm = PlcAlarmEvent(**payload.model_dump())
+        session.add(new_alarm)
+        await session.commit()
+        await session.refresh(new_alarm)
+        return new_alarm
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.post("/network-logs", response_model=OtNetworkLogOut, status_code=status.HTTP_201_CREATED, summary="Add an OT network log")
+async def create_network_log(payload: OtNetworkLogCreate, session: SessionDep):
+    try:
+        new_log = OtNetworkLog(**payload.model_dump())
+        session.add(new_log)
+        await session.commit()
+        await session.refresh(new_log)
+        return new_log
+    except Exception as exc:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
