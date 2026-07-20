@@ -1,126 +1,168 @@
-# SafeEdge Intelligence — Backend API
+# SafeEdge Intelligence — User Manual
 
-Read-only FastAPI service over the SafeEdge plant safety dataset: zones,
-telemetry, work permits, maintenance records, compound risk events, RAG
-citations, workers, CCTV, and the SCADA/IoT layer — 17 tables in total.
+## 1. What this is
 
-## Architecture
+SafeEdge Intelligence is an industrial safety platform that fuses IoT/SCADA
+telemetry, digital work permits, and maintenance records into a single
+compound risk score per plant zone. The problem it targets: heavy industrial
+accidents in India (DGFASLI recorded 6,500+ fatal workplace accidents in
+FY2023) repeatedly follow the same pattern — a sub-threshold sensor reading
+that becomes genuinely dangerous only in combination with something else
+happening at the same time (an active hot-work permit, ongoing maintenance),
+which a single-sensor threshold alarm has no way to see. SafeEdge's pitch is
+contextual evaluation instead of more sensors: multiply a gas reading's risk
+by the active permit's hazard multiplier and add a maintenance floor risk,
+and a legacy-invisible reading becomes a CRITICAL alert — before a
+threshold-only system would ever respond.
 
-Layered, SOLID-oriented design — each layer has one job, and higher layers
-depend on abstractions, not concrete implementations:
+See `ARCHITECTURE.md` for full system diagrams; this manual covers day-to-day use.
 
-```
-app/
-  models/        SQLAlchemy ORM models, one file per source schema
-                 (core.py / extended.py / scada.py — mirrors
-                 data_simulation/db/schema*.sql exactly)
-  schemas/       Pydantic response schemas (from_attributes=True)
-  repositories/  AbstractRepository (ABC) + generic SQLAlchemyRepository[Model]
-                 — the Dependency Inversion seam. Routes/services never
-                 import SQLAlchemy directly.
-  services/      ResourceService wraps a repository; owns pagination-cap
-                 enforcement and get-by-id lookup.
-  api/
-    wiring.py    Composition root — the one place a repository is built
-                 and handed to a service. Swapping storage later touches
-                 only this file.
-    deps.py      Shared FastAPI dependencies (DB session, pagination params)
-    routes/      Thin controllers: HTTP <-> service translation only.
-                 core.py / extended.py / scada.py (one file per source
-                 schema) + health.py + dataset.py
-  core/
-    config.py    Settings via pydantic-settings (DATABASE_URL, CORS, page sizes)
-    database.py  Async engine, session factory, declarative Base
-  main.py        App factory, CORS, router mounting
-```
+## 2. Prerequisites
 
-Adding a resource means: add the ORM model, add the schema, add one
-`make_service(...)` call and a couple of route functions. The repository and
-service layers never change (Open/Closed Principle).
+- Postgres (with the `safeedge` database created)
+- Python 3.14 + the venv in `backend_fastapi/.venv`
+- Node.js (for the frontend)
+- A Gmail account with an App Password, if you want CRITICAL alert emails (optional)
 
-## Setup
+## 3. Running everything
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # edit DATABASE_URL if your Postgres user/password differ
-```
-
-Requires the `safeedge` Postgres database already created and migrated —
-see `../data_simulation/db/README.md` for schema + seed loading.
-
-## Run
-
-```bash
+# Backend — http://localhost:8000
+cd backend_fastapi
 source .venv/bin/activate
 uvicorn app.main:app --reload --port 8000
+
+# Frontend — http://localhost:5173 (separate terminal)
+cd frontend_dashboard
+npm run dev
 ```
 
-- Interactive docs (Swagger UI): http://localhost:8000/docs
-- OpenAPI spec: http://localhost:8000/openapi.json
-- Postman: import the OpenAPI spec directly (Import → Link →
-  `http://localhost:8000/openapi.json`) for an always-in-sync collection, or
-  just paste any URL below into a GET request.
+Interactive API docs: `http://localhost:8000/docs`
 
-## Health checks
+## 4. The two risk-scoring systems — don't confuse them
 
-| Endpoint | Checks |
+This is the single most important thing to understand before using or
+extending anything here.
+
+| | System 1: Weighted Contextual Scoring Model | System 2: `ai_engine` |
+|---|---|---|
+| **What it is** | The platform's actual pitch — a deterministic formula | A separately-authored 0–100 point-weighted rule engine + trained classifier |
+| **Formula** | `combined_score = min(1, a_score × b_multiplier + c_floor)` | Additive points per triggered condition, capped at 100 |
+| **Inputs** | LEL gas %, active permit hazard multiplier, maintenance overlap | Gas/temp/pressure levels, fire/smoke/PPE flags, alarms, maintenance |
+| **Decision bands** | ≥0.80 CRITICAL · ≥0.50 WARNING · else MONITOR | ≥80 CRITICAL · ≥60 HIGH · ≥30 MEDIUM · else LOW |
+| **Where you see it** | `GET /api/v1/risk-events`, the resource dashboard | `POST /api/v1/ai/predict/{zone_id}`, the **AI Risk Prediction** page |
+| **Is it live?** | No — computed once by a generator script, static history | Yes — recomputed on every request from current DB state |
+
+**Known gap**: System 2 only recognizes the literal vocabulary `metric="GAS"`,
+`event_type="FIRE"`/`"SMOKE"`/`"PPE_VIOLATION"`. The original seed dataset uses
+`metric="LEL_PCT"` and `event_type="FIRE_SMOKE"` — so realistic seed telemetry
+never moves System 2's score. If you want System 2 to react, insert data
+using its exact vocabulary (see `data_simulation/simulate_live_feed.py` and
+the `POST /api/v1/ingest/{zone_id}` endpoint, which both do this correctly).
+
+## 5. Using the frontend
+
+### Resource pages (`/resources/:key`)
+
+Every one of the 17 backend tables has a browsable page: sidebar → Core /
+Extended / SCADA sections. Each page supports:
+- Filtering (per-resource fields, e.g. `zone_id`, `decision`, `since`/`until`)
+- Pagination
+- Create / Edit / Delete — **only** on `zones`, `iot-sensors`, and `workers`
+  (the rest are read-only by design; see `ARCHITECTURE.md` §4 for why)
+
+### AI Risk Prediction page (`/ai-prediction`)
+
+No manual zone selection — it auto-fetches every zone on load and
+**every 5 seconds**, rendering one card per zone:
+- Risk score + colored risk-level pill (LOW/MEDIUM/HIGH/CRITICAL)
+- 🚨 **Alarm: true** (pulsing red) when risk level is HIGH or CRITICAL, else a quiet "Alarm: false"
+- Mail status — shown only when CRITICAL: "✓ sent" or an explanation if it wasn't
+- Reasons list (why the score is what it is)
+- Last-updated timestamp
+
+## 6. Testing with the live feed simulator
+
+`data_simulation/simulate_live_feed.py` acts as an HTTP client simulating a
+real edge gateway — it generates realistic telemetry (mostly quiet, with
+occasional randomized spikes) and POSTs it to `POST /api/v1/ingest/{zone_id}`
+once per second by default, which stores the reading **and** immediately
+re-runs the AI engine on it.
+
+```bash
+# Basic run — all 6 zones, default 1s interval, ~8% chance of a spike per tick
+python3 data_simulation/simulate_live_feed.py
+
+# Faster spikes, just two zones, stop after 2 minutes
+python3 data_simulation/simulate_live_feed.py --zones ZONE_C,ZONE_F --spike-probability 0.25 --duration 120
+
+# Reproducible run
+python3 data_simulation/simulate_live_feed.py --seed 42
+```
+
+Leave the `/ai-prediction` frontend page open in a browser while this runs —
+cards will update within 5 seconds of a spike landing.
+
+**Manual single-shot alternative** (no script, just curl):
+```bash
+curl -X POST http://localhost:8000/api/v1/ingest/ZONE_C \
+  -H "Content-Type: application/json" \
+  -d '{"gas_level": 85, "fire_detected": true, "alarm": true}'
+```
+
+## 7. CRITICAL email alerts
+
+When `POST /api/v1/ai/predict/{zone_id}` (or `/ingest/{zone_id}`, which calls
+it internally) returns `risk_level: "CRITICAL"`, it emails the configured
+recipient with zone, score, reasons, and recommendations — at most once per
+5 minutes per zone (a cooldown prevents alert spam from repeated polling).
+
+**Setup** (`backend_fastapi/.env`):
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your-gmail-address@gmail.com
+SMTP_PASSWORD=your-16-char-app-password   # NOT your regular Gmail password
+ALERT_EMAIL_TO=recipient@example.com
+```
+Requires a Gmail **App Password** (Google Account → Security → enable
+2-Step Verification → myaccount.google.com/apppasswords). Leave these blank
+to disable alerting entirely — the system just logs and skips, no crash.
+
+## 8. Database maintenance
+
+A weekly cron job (`crontab -l` to see it) runs
+`backend_fastapi/app/scripts/cleanup_ai_predictions.py` every Sunday 2 AM,
+deleting `compound_risk_event` rows that are (a) System-2-generated
+(`c_floor = 0.0`, a value System 1 never produces) and (b) older than 7
+days. It never touches System 1's historical dataset. Run it manually any
+time with:
+```bash
+cd backend_fastapi && source .venv/bin/activate
+python -m app.scripts.cleanup_ai_predictions
+```
+
+## 9. Quick API reference
+
+Base URL: `http://localhost:8000/api/v1`
+
+| Purpose | Endpoint |
 |---|---|
-| `GET /health` | Process is up (liveness) |
-| `GET /api/v1/health/db` | Process is up **and** can reach Postgres (readiness — runs `SELECT 1`) |
+| Browse any of 17 tables | `GET /{resource}` (e.g. `/zones`, `/risk-events`, `/sensor-readings`) — supports `?skip=&limit=` + per-resource filters |
+| Everything in one call | `GET /dataset/all?zone_id=` |
+| Live AI prediction | `POST /ai/predict/{zone_id}` |
+| Ingest live telemetry | `POST /ingest/{zone_id}` |
+| Manage zones/sensors/workers | `POST` / `PATCH` / `DELETE` on `/zones`, `/iot-sensors`, `/workers` |
+| Health | `GET /health`, `GET /health/db` |
 
-## Endpoints
+Full endpoint table with filters: `backend_fastapi/README.md`.
 
-Base URL: `http://localhost:8000/api/v1`. Every list endpoint supports
-`?skip=&limit=` (default 100, max 1000) and returns
-`{ items, total, skip, limit }`.
+## 10. Troubleshooting
 
-### Core (Agent A/B/C dataset)
-
-| Table | Endpoint | Filters |
+| Symptom | Cause | Fix |
 |---|---|---|
-| zone | `GET /zones`, `GET /zones/{zone_id}` | — |
-| work_permit | `GET /permits`, `GET /permits/{permit_id}` | `zone_id`, `status`, `permit_type` |
-| sensor_reading | `GET /sensor-readings` | `zone_id`, `sensor_id`, `metric`, `since`, `until` |
-| maintenance_record | `GET /maintenance-records`, `.../{maintenance_id}` | `zone_id`, `sensor_id`, `since`, `until` |
-| compound_risk_event | `GET /risk-events`, `.../{event_id}` | `zone_id`, `decision`, `since`, `until` |
-| rag_match | `GET /rag-matches`, `.../{match_id}` | `risk_event_id` |
-
-### Extended
-
-| Table | Endpoint | Filters |
-|---|---|---|
-| worker | `GET /workers`, `.../{worker_id}` | `zone_id` (assigned_zone_id), `role` |
-| worker_location | `GET /worker-locations` | `zone_id`, `worker_id`, `since`, `until` |
-| cctv_event | `GET /cctv-events`, `.../{event_id}` | `zone_id`, `event_type`, `camera_id`, `since`, `until` |
-| shift_log | `GET /shift-logs`, `.../{shift_log_id}` | `zone_id` |
-| near_miss_report | `GET /near-miss-reports`, `.../{report_id}` | `zone_id`, `category`, `severity`, `since`, `until` |
-| incident_report | `GET /incident-reports`, `.../{incident_id}` | `zone_id`, `severity`, `since`, `until` |
-
-### SCADA / IoT
-
-| Table | Endpoint | Filters |
-|---|---|---|
-| iot_sensor | `GET /iot-sensors`, `.../{sensor_id}` | `zone_id`, `sensor_type` |
-| scada_tag_reading | `GET /scada-readings` | `zone_id`, `sensor_id`, `since`, `until` |
-| actuator_state | `GET /actuator-states` | `zone_id`, `actuator_id`, `since`, `until` |
-| plc_alarm_event | `GET /plc-alarms`, `.../{alarm_id}` | `zone_id`, `severity`, `acknowledged`, `since`, `until` |
-| ot_network_log | `GET /network-logs`, `.../{packet_id}` | `zone_id`, `protocol`, `flagged_anomalous`, `since`, `until` |
-
-### Aggregate
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /dataset/all` | Every table in one JSON payload, for an LLM/agent orchestrator to ingest in one call instead of 17. Optional `?zone_id=` scopes every zone-linked table to one zone (e.g. `?zone_id=ZONE_C`). Rows per table are capped at 50,000 as a safety ceiling, not a real-world limit today. |
-
-## Known data gap
-
-`work_permit`, `sensor_reading`, `maintenance_record`, `compound_risk_event`,
-`rag_match`, and `incident_report` currently return `0` rows — that core
-Agent A/B/C demo dataset exists as schema only; see
-`../data_simulation/db/README.md` for the full picture.
-
-## Tech
-
-FastAPI · SQLAlchemy 2.0 (async) · asyncpg · Pydantic v2 · pydantic-settings · Postgres/TimescaleDB
+| `Address already in use` on `uvicorn` startup | Backend already running | It's fine — check `http://localhost:8000/health`, don't restart unless you need `--reload` |
+| A zone never leaves LOW/MEDIUM no matter what seed data exists | Vocabulary gap (§4) | Use `/ingest/{zone_id}` or the simulator, which use the correct vocabulary |
+| Can't delete a zone/sensor/worker | `409 Conflict` — other rows still reference it via foreign key | Delete the dependent rows first (or it's working as intended — don't force it) |
+| No CRITICAL email arrives | SMTP not configured, or the 5-minute cooldown already fired for that zone | Check the backend log for `SENT`/`SKIPPED`/`FAILED`; see §7 |
+| `SQLAlchemy`/`asyncpg` `TypeError` on startup | Wrong SQLAlchemy version for Python 3.14 | `pip install -U "sqlalchemy[asyncio]"` (requirements.txt is already pinned to a working version — this only recurs if something reinstalls an older one) |
