@@ -78,3 +78,42 @@ class OtNetworkLogOut(BaseModel):
     recorded_at: datetime
     payload_summary: str | None = None
     flagged_anomalous: bool
+
+
+class ScadaTagReadingCreate(BaseModel):
+    sensor_id: str
+    zone_id: str
+    value: float
+    quality: str
+    recorded_at: datetime
+
+
+class ActuatorStateCreate(BaseModel):
+    actuator_id: str
+    zone_id: str
+    actuator_type: str
+    state: str
+    commanded_by: str
+    changed_at: datetime
+
+
+class PlcAlarmEventCreate(BaseModel):
+    zone_id: str
+    sensor_id: str | None = None
+    alarm_type: str
+    severity: str
+    message: str
+    raised_at: datetime
+    cleared_at: datetime | None = None
+    acknowledged: bool
+
+
+class OtNetworkLogCreate(BaseModel):
+    protocol: str
+    source_ip: str
+    dest_ip: str
+    function_code: str
+    zone_id: str | None = None
+    recorded_at: datetime
+    payload_summary: str | None = None
+    flagged_anomalous: bool

@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 SafeEdge Intelligence: an industrial safety platform that fuses IoT/SCADA telemetry, digital work permits, and maintenance records into a single compound risk score per plant zone, to catch dangerous combinations (e.g. a sub-threshold gas reading co-occurring with an active hot-work permit) that a single-sensor threshold alarm would miss.
 
 Three-tier design (see `architecture_diagram (1).png` / `er_diagram.png`):
+
 - **Edge Gateway** — `data_simulation/`: generates the mock plant dataset (no real SCADA/IoT hardware in this repo).
 - **Unified AI Backend** — `backend_fastapi/`: FastAPI read API + risk-scoring logic, backed by Postgres/TimescaleDB.
 - **Visualization** — `frontend_dashboard/`: React data explorer consuming the backend API.
@@ -100,8 +101,8 @@ Every list endpoint takes `?skip=&limit=` and returns `{ items, total, skip, lim
 ### Two independent risk-scoring systems — do not conflate them
 
 1. **The Weighted Contextual Scoring Model** (the platform's core pitch): `combined_score = min(1.0, a_score * b_multiplier + c_floor)`, `a_score = min(1.0, lel_pct/25 + rate_of_change*0.3)`, decision thresholds ≥0.80 CRITICAL / ≥0.50 WARNING / else MONITOR. This isn't code — it's the formula baked into the `compound_risk_event` table's data (and mirrored in `rag_match`, `work_permit.hazard_multiplier`, `maintenance_record`), served read-only through `/api/v1/risk-events` etc. There is no live orchestrator computing this on new data yet; the table is a static, formula-generated snapshot.
-
 2. **`app/ai_engine/`** — a completely separate, independently-authored (by another contributor) 0–100 point-weighted rule engine plus a trained `RandomForestClassifier`:
+
    - `models.py` → `AIInput`/`FeatureVector`/`RiskResult`/`AIResponse` Pydantic types
    - `data_mapper.py` → maps raw DB rows into `AIInput`
    - `feature_builder.py` → `AIInput` into a flat `FeatureVector` (temperature, gas_level, pressure, worker_count, helmet_violations, fire/smoke flags, alarm_count, maintenance_active)
@@ -138,16 +139,16 @@ Adding a resource to the UI = one new entry in `models/resources.js`; nav link, 
 
 ## Data model reference
 
-| Table | Layer | Notes |
-|---|---|---|
-| `zone` | core | 6 fixed zones (Coke Oven Battery, Storage Yard, Gas Recovery Unit, Blast Furnace Complex, Rolling Mill, Electrical Substation) |
-| `work_permit` | core | `hazard_multiplier`: 1.0 none / 1.8 electrical / 2.5 hot work — Agent B input |
-| `sensor_reading` | core | LEL gas hypertable, `metric='LEL_PCT'` — Agent A input |
-| `maintenance_record` | core | Agent C floor-risk input |
-| `compound_risk_event` | core | orchestrator/formula output; `decision` is what `train_model.py` predicts |
-| `rag_match` | core | OISD/Factory Act citations, FK'd to `compound_risk_event` |
-| `worker`, `worker_location` | extended | geospatial heatmap feed |
-| `cctv_event`, `shift_log`, `near_miss_report`, `incident_report` | extended | RAG grounding / human-factor data |
-| `iot_sensor`, `scada_tag_reading`, `actuator_state`, `plc_alarm_event`, `ot_network_log` | scada | process/control/alarm/network telemetry beyond LEL gas |
+| Table                                                                                              | Layer    | Notes                                                                                                                          |
+| -------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `zone`                                                                                           | core     | 6 fixed zones (Coke Oven Battery, Storage Yard, Gas Recovery Unit, Blast Furnace Complex, Rolling Mill, Electrical Substation) |
+| `work_permit`                                                                                    | core     | `hazard_multiplier`: 1.0 none / 1.8 electrical / 2.5 hot work — Agent B input                                               |
+| `sensor_reading`                                                                                 | core     | LEL gas hypertable,`metric='LEL_PCT'` — Agent A input                                                                       |
+| `maintenance_record`                                                                             | core     | Agent C floor-risk input                                                                                                       |
+| `compound_risk_event`                                                                            | core     | orchestrator/formula output;`decision` is what `train_model.py` predicts                                                   |
+| `rag_match`                                                                                      | core     | OISD/Factory Act citations, FK'd to`compound_risk_event`                                                                     |
+| `worker`, `worker_location`                                                                    | extended | geospatial heatmap feed                                                                                                        |
+| `cctv_event`, `shift_log`, `near_miss_report`, `incident_report`                           | extended | RAG grounding / human-factor data                                                                                              |
+| `iot_sensor`, `scada_tag_reading`, `actuator_state`, `plc_alarm_event`, `ot_network_log` | scada    | process/control/alarm/network telemetry beyond LEL gas                                                                         |
 
 `sensor_reading`, `worker_location`, `scada_tag_reading` are TimescaleDB hypertables with no single-row primary key (composite `(id, recorded_at)`); `actuator_state` has a real composite PK. These have no `GET .../{id}` detail route in the backend — list-only.
