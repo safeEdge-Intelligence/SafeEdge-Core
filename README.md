@@ -157,7 +157,7 @@ Base URL: `http://localhost:8000/api/v1`
 
 Full endpoint table with filters: `backend_fastapi/README.md`.
 
-## 10. Troubleshooting
+## 10. Troubleshooting 
 
 | Symptom | Cause | Fix |
 |---|---|---|
